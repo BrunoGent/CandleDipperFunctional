@@ -81,6 +81,7 @@ bool checkManualStop() {
   DisplayData& data = display.getData();
   data.currentPosition = motorMgr.getCurrentPositionMM();
   data.currentWeight = scaleMgr.getWeightGrams();
+  display.updateDisplayWeight();
 
   // Ignore touches for initial 400ms so button press that started action doesn't immediately abort it
   if (now - g_actionStartTime < 400) {
@@ -559,6 +560,7 @@ void processActiveDipping() {
       delay(max(500, data.s_weightDwell));
       scaleMgr.tare(10); // Auto-tare in RAM (10 fresh conversions) so current jig weight is zeroed out before Dip 1
       data.currentWeight = 0.0f;
+      display.updateDisplayWeight(true);
 
       currentDipPhase = DIP_PHASE_LOWERING;
       snprintf(pTxt, sizeof(pTxt), "Dip %d: Lowering...", data.currentDipCount);
@@ -1000,6 +1002,7 @@ void loop() {
   // Sync current position, load cell weight, calibration factor, and sensor flags into DisplayData container
   data.currentPosition = motorMgr.getCurrentPositionMM();
   data.currentWeight = scaleMgr.getWeightGrams();
+  display.updateDisplayWeight();
   data.scaleFactor = scaleMgr.getScaleFactor();
   data.limitSwitchOn = sensorMgr.isTopLimitHit();
   data.capSensorOn = sensorMgr.isCapSensorTriggered();
@@ -1088,11 +1091,11 @@ void loop() {
       static bool lastCapDisplayed = false;
       if (millis() - lastScaleRefresh >= 100) {
         lastScaleRefresh = millis();
-        if (abs(data.currentWeight - lastWtDisplayed) >= 0.1f ||
+        if (data.displayWeight != lastWtDisplayed ||
             abs(data.currentPosition - lastPosDisplayed) >= 0.1f ||
             data.limitSwitchOn != lastLimitDisplayed ||
             data.capSensorOn != lastCapDisplayed) {
-          lastWtDisplayed = data.currentWeight;
+          lastWtDisplayed = data.displayWeight;
           lastPosDisplayed = data.currentPosition;
           lastLimitDisplayed = data.limitSwitchOn;
           lastCapDisplayed = data.capSensorOn;
@@ -1105,8 +1108,8 @@ void loop() {
     static unsigned long lastCalRefresh = 0;
     if (millis() - lastCalRefresh >= 250) {
       lastCalRefresh = millis();
-      if (abs(data.currentWeight - lastWtDisplayed) >= 0.1f) {
-        lastWtDisplayed = data.currentWeight;
+      if (data.displayWeight != lastWtDisplayed) {
+        lastWtDisplayed = data.displayWeight;
         display.markPageChanged(true);
       }
     }
@@ -1294,7 +1297,8 @@ void loop() {
       Serial.println("Taring Scale in RAM (10 fresh HX711 samples)...");
       scaleMgr.tare(10);
       data.currentWeight = scaleMgr.getWeightGrams();
-      data.calStatusText = "Zeroed (0.0g)! Hang known weight & tap 2";
+      display.updateDisplayWeight(true);
+      data.calStatusText = "Zeroed (0 g)! Hang known weight & tap 2";
       soundMgr.playBeep(1200, 150);
       display.markPageChanged(true);
       break;
@@ -1304,6 +1308,7 @@ void loop() {
       scaleMgr.calibrate((float)data.calibrationRefGrams, 10);
       data.scaleFactor = scaleMgr.getScaleFactor();
       data.currentWeight = scaleMgr.getWeightGrams();
+      display.updateDisplayWeight(true);
       data.calStatusText = "Saved! Calibrated to " + String(data.calibrationRefGrams) + "g";
       soundMgr.playBeep(1500, 250);
       display.markPageChanged(true);

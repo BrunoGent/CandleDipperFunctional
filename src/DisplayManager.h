@@ -80,6 +80,7 @@ struct DisplayData {
   int manualSpeed = 50;           // Manual jog speed in mm/s (adjustable via - / + buttons from 5 to 100)
   float currentPosition = 0.0f;   // Current Z-axis carriage position in mm (0 = top home)
   float currentWeight = 0.0f;     // Current load cell reading in grams (tared in RAM)
+  float displayWeight = 0.0f;     // Whole-gram weight shown on screen, steadied by updateDisplayWeight()
   float scaleFactor = 420.0f;     // Current HX711 calibration factor (raw counts per gram, persisted in NVS)
   int calibrationRefGrams = 500;  // Reference weight (g) entered by user in the Scale Calibration Wizard
   float lastWaxLevelMM = 0.0f;    // Z position (mm from top home) where capacitive sensor last detected the wax surface
@@ -185,6 +186,21 @@ public:
 
   bool isPageChanged() const { return data.pageChanged; }
   void markPageChanged(bool changed = true) { data.pageChanged = changed; }
+
+  // The HX711 + 20 kg load cell wanders by about 1-2 g, so the screen shows whole grams and only changes the
+  // number when the reading has moved by at least WEIGHT_DISPLAY_HYSTERESIS_G from what is shown. This only affects
+  // what is displayed: dipping, collision detection and calibration all keep using currentWeight.
+  // Returns true when the shown value changed. force = true snaps straight to the reading (after a tare or calibration).
+  static constexpr float WEIGHT_DISPLAY_HYSTERESIS_G = 1.5f;
+  bool updateDisplayWeight(bool force = false) {
+    float w = data.currentWeight;
+    if (!force && fabsf(w - data.displayWeight) < WEIGHT_DISPLAY_HYSTERESIS_G) return false;
+    float shown = roundf(w);
+    if (shown == 0.0f) shown = 0.0f; // avoid showing "-0"
+    bool changed = (shown != data.displayWeight);
+    data.displayWeight = shown;
+    return changed;
+  }
 
   // Maps parameter index (0..23) to the corresponding DisplayData struct member
   int getSettingValue(int index) const;
