@@ -123,13 +123,14 @@ src_dir = src
 include_dir = src
 
 [env:m5stack-cores3]
-platform = espressif32
+platform = espressif32 @ 6.11.0
 board = m5stack-cores3
 framework = arduino
 monitor_speed = 115200
 
 lib_deps =
-    m5stack/M5Unified@^0.1.16
+    m5stack/M5Unified @ 0.1.17   ; 0.1.16 does not start when powered from the machine's 5 V
+    gin66/FastAccelStepper @ ^0.31.0
 
 build_flags =
     -std=gnu++17

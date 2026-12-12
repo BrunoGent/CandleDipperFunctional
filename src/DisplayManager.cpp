@@ -305,19 +305,11 @@ void DisplayManager::drawTopBanner() {
         // overlap (each character is 12 px wide), so this page uses compact labels at 9 px per character:
         // position ends by x=100, status spans 124..196, weight starts at x=220 at the widest.
         snprintf(posStr, sizeof(posStr), "POS %dmm", (int)data.currentPosition);
-        if (fabsf(data.currentWeight) < 1000.0f) {
-          snprintf(wtStr, sizeof(wtStr), "WT %.1fg", data.currentWeight);
-        } else {
-          snprintf(wtStr, sizeof(wtStr), "WT %dg", (int)roundf(data.currentWeight));
-        }
+        snprintf(wtStr, sizeof(wtStr), "WT %dg", (int)data.displayWeight);
         canvas.setTextSize(1.5);
       } else {
         snprintf(posStr, sizeof(posStr), "POS: %d mm", (int)data.currentPosition);
-        if (fabsf(data.currentWeight) < 1000.0f) {
-          snprintf(wtStr, sizeof(wtStr), "WT: %.1f g", data.currentWeight);
-        } else {
-          snprintf(wtStr, sizeof(wtStr), "WT: %d g", (int)roundf(data.currentWeight));
-        }
+        snprintf(wtStr, sizeof(wtStr), "WT: %d g", (int)data.displayWeight);
       }
       canvas.setTextDatum(middle_left); 
       canvas.drawString(posStr, 10, bannerHeight / 2);
@@ -836,7 +828,7 @@ void DisplayManager::drawScaleCalPage() {
   canvas.setTextSize(1.5);
   canvas.setTextDatum(middle_left);
   char liveStr[32];
-  snprintf(liveStr, sizeof(liveStr), "Live: %.1f g", data.currentWeight);
+  snprintf(liveStr, sizeof(liveStr), "Live: %d g", (int)data.displayWeight);
   canvas.drawString(liveStr, 20, 58);
 
   canvas.setTextDatum(middle_right);
@@ -1131,7 +1123,7 @@ void DisplayManager::drawActiveDipPage() {
   char timeStr[64]; snprintf(timeStr, sizeof(timeStr), "Time: %s / %s (est)", elapsedStr, estStr);
   char targetStr[64];
   if (data.isActiveWeightBased) {
-    snprintf(targetStr, sizeof(targetStr), "Weight: %dg / %dg", (int)roundf(data.currentWeight), (data.isActiveSlimProfile ? data.s_slimWt : data.s_stdWt));
+    snprintf(targetStr, sizeof(targetStr), "Weight: %dg / %dg", (int)data.displayWeight, (data.isActiveSlimProfile ? data.s_slimWt : data.s_stdWt));
   } else {
     snprintf(targetStr, sizeof(targetStr), "Dips: %d / %d", data.currentDipCount, (data.isActiveSlimProfile ? data.s_slimDips : data.s_stdDips));
   }
@@ -1818,7 +1810,7 @@ UiEvent DisplayManager::updateTouch() {
         }
         else if (tx >= 197 && tx <= 315 && ty >= 153 && ty <= 199) { // TARE button
           data.isUpPressed = false; data.isDownPressed = false;
-          data.currentWeight = 0.0f; 
+          data.currentWeight = 0.0f; data.displayWeight = 0.0f; 
           data.pageChanged = true; 
           eventTriggered = UI_EVENT_MANUAL_TARE;
         }

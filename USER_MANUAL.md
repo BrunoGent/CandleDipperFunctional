@@ -81,7 +81,7 @@ Settings are saved immediately and are kept when the power is off.
 
 ## 6. Manual screen
 
-The status bar shows the position (POS), the weight (WT) and, in the middle, the sensor state: TOP HIT when the top switch is pressed, WAX HIT when the wax sensor is triggered, otherwise TOP OPEN.
+The status bar shows the position (POS), the weight (WT, in whole grams; it only changes when the reading moves by more than about 1.5 g, so small electrical noise does not make it flicker) and, in the middle, the sensor state: TOP HIT when the top switch is pressed, WAX HIT when the wax sensor is triggered, otherwise TOP OPEN.
 
 ### 6.1 Moving the arm (UP and DOWN)
 
@@ -217,7 +217,7 @@ You need an object of known weight, ideally 500 g to 2 kg. Calibration is kept w
 
 1. Open SETUP, Machine Setup, Scale & Collision, Load Cell Cal.
 2. Leave the arm as it will be used but with the test weight removed, and wait for the Live reading to settle.
-3. Tap 1. ZERO UNLOADED SCALE. The reading becomes 0.0 g.
+3. Tap 1. ZERO UNLOADED SCALE. The reading becomes 0 g.
 4. Hang the known weight on the arm and wait for the reading to settle.
 5. Tap 2. SET KNOWN WEIGHT, type the weight in grams and tap OK.
 6. The Live reading should now show the known weight. Remove it and check the reading returns to about 0.
@@ -270,7 +270,7 @@ The status bar on the DIP tab also shows '! LOW WAX' when the wax level is withi
 
 | Problem | Likely cause and fix |
 | --- | --- |
-| Weight always reads 0.0 g and calibration does nothing | The scale is not being read. Check the two scale signal wires and its 5 V supply. The scale clock must be on GPIO 6, not GPIO 13 (see the Project Explanation). |
+| Weight always reads 0 g and calibration does nothing | The scale is not being read. Check the two scale signal wires and its 5 V supply. The scale clock must be on GPIO 6, not GPIO 13 (see the Project Explanation). |
 | Motor buzzes or stalls when starting | Lower the speed. If it persists, the acceleration or motor current in the firmware needs adjusting. |
 | Arm does not move | Check 24 V is on and Motor Power is Enabled. |
 | UP arrow does nothing | The arm is already at the top (TOP HIT), or at 0 mm. |

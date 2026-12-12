@@ -152,7 +152,7 @@ All hardware signals are consolidated in `src/PinConfig.h`:
 | `src/ScaleManager.h/.cpp` | Non-blocking 10Hz HX711 bit-bang reader, EMA vibration filter, RAM tare, NVS calibration factor | ⚠️ Unchanged code; could not have worked on GPIO 13 once sound was added |
 | `src/DisplayManager.h/.cpp`| Double-buffered M5Canvas UI engine, touch hit-testing & themes, full-screen numpad, fault and Max Dips screens | ⚠️ Compiles; new layouts not yet seen on the device |
 | `src/main.cpp` | Dipping state machine (auto-home, buoyancy-aware collision, fault alerts, Max Dips), latching jog, captive portal, non-blocking NTP | ⚠️ Compiles; not yet bench-tested |
-| `platformio.ini` | PlatformIO configuration for CoreS3 SE (pinned `espressif32`, `M5Unified`, `FastAccelStepper`, C++17) | ✅ Builds |
+| `platformio.ini` | PlatformIO configuration for CoreS3 SE (pinned `espressif32` 6.11.0, `M5Unified` 0.1.17, `FastAccelStepper`, C++17) | ✅ Builds and boots on machine power |
 | `src/App.tsx` | Web companion: ZIP exporter, file viewer and an approximate CoreS3 simulator (does not yet mirror the new numpad, fault screens or Max Dips) | ⚠️ Text updated; simulator only partly in step with firmware |
 
 ---
@@ -185,6 +185,9 @@ All hardware signals are consolidated in `src/PinConfig.h`:
 
 12. **First dip with no fresh wax level.** New **Full Tank Level** setting (`s25`, SETUP > Machine Setup > Wax Level), typed in or measured with the wax sensor (arm lowers at 15 mm/s; a hand or damp cloth can stand in for the surface). On the first dip of a run the descent slows 15 mm before the candle bottoms reach the shallower of this value and the saved wax level; from the second dip it uses the level measured on the previous dip (the tank is not topped up mid-run). If no level is known, the first descent runs at Immerse Speed throughout.
 13. **Housekeeping before testing:** every upward move is capped at 25 mm/s until the top switch has been found (homing seek, retract after a fault, manual jog); the scale is zeroed only after the jig has settled at the top; the Motor Power card now reflects coils re-enabled by a move.
+
+14. **CoreS3 SE did not start on machine power (found on the bench, December 2026).** With M5Unified 0.1.16 the screen stayed dark and the CoreS3 kept resetting when powered from the buck converter through the M-Bus (it worked on USB). The pre-v2.0 firmware, built with M5Unified 0.1.17, started normally on the same wiring, and so did the current firmware once `platformio.ini` was changed to M5Unified 0.1.17 and espressif32 6.11.0. Keep M5Unified at 0.1.17 or newer.
+15. **Weight display steadied.** The screen shows whole grams and only changes when the reading moves by 1.5 g or more (`DisplayManager::updateDisplayWeight`). Dipping, collision detection and calibration still use the unrounded reading.
 
 ### 3.3 Items Requiring Physical Bench Validation
 1. **PC817 Voltage Verification Under Load:**
